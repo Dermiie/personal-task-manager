@@ -36,7 +36,7 @@ export default function TaskCard({ task }: TaskProps) {
       </div>
       <main className="space-y-3 py-3">
         <h2 className="text-2xl">{task.title}</h2>
-        <p className="text-text-primary text-lg ">{task.description}</p>
+        <p className="text-text-primary ">{task.description}</p>
       </main>
     </section>
   );

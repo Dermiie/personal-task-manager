@@ -4,6 +4,11 @@ export interface IUser {
   password: string;
 }
 
+export interface IUserResponse {
+  success: boolean;
+  user: IUser;
+}
+
 export interface ITaskResponse {
   tasks: ITask[];
   success: boolean;

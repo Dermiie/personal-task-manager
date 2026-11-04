@@ -36,8 +36,6 @@ export async function signUp(req: Request, res: Response) {
   const { fullname, email, password } = data.data;
 
   try {
-    //Hash Passwords before creating a user to avoid malicious attack
-    //check database if user exists using (findOne())
     const userExists = await User.findOne({ email });
 
     if (userExists) {
@@ -58,14 +56,6 @@ export async function signUp(req: Request, res: Response) {
 
     const createdUser = await newUser.save(); //saves the user in mongo
 
-    // const payload: JWTPayload = {
-    //   userId: createdUser._id.toString(),
-    // };
-
-    // const jwtKey = process.env.JWT_SECRET_KEY;
-
-    // const token = JWT.sign(payload, jwtKey!, { expiresIn: '15m' });
-
     res.cookie(
       COOKIE_NAME,
       generateToken({ userId: createdUser._id.toString() }),
@@ -75,10 +65,7 @@ export async function signUp(req: Request, res: Response) {
     res.status(201).json({
       success: true,
       message: 'User created successfully',
-      user: {
-        id: createdUser._id,
-        email: createdUser.email,
-      },
+      user: toPublicUser(createdUser),
     });
   } catch (error: any) {
     res.status(500).json({
@@ -121,10 +108,7 @@ export async function signIn(req: Request, res: Response) {
     res.status(200).json({
       success: true,
       message: 'User sign in successfully',
-      user: {
-        id: existingUser._id,
-        email: existingUser.email,
-      },
+      user: toPublicUser(existingUser),
     });
   } catch (error: any) {
     res.status(500).json({
@@ -144,14 +128,13 @@ export const logout = (_req: AuthRequest, res: Response) => {
 };
 
 export async function getUser(req: AuthRequest, res: Response) {
+  if (!req.user) {
+    res
+      .status(401)
+      .json({ success: false, message: 'Authentication required' });
+    return;
+  }
   try {
-    if (!req.user) {
-      res
-        .status(401)
-        .json({ success: false, message: 'Authentication required' });
-      return;
-    }
-
     const currentUser = await User.findById(req.user.userId);
     if (!currentUser) {
       res.status(401).json({ success: false, message: 'User not found' });

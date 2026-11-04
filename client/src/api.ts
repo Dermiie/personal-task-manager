@@ -37,7 +37,7 @@ api.interceptors.response.use(
 
 export async function getUser() {
   const res = await api.get('/auth/me');
-  return res.data;
+  return res.data.user;
 }
 
 export async function login(data: LoginFormData) {

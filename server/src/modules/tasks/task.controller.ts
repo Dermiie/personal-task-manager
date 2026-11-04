@@ -31,7 +31,7 @@ export async function getTasks(req: AuthRequest, res: Response) {
   try {
     // const userId = new mongoose.Types.ObjectId(req.user.userId);
     const filter: Record<string, unknown> = {
-      user: req.user.userId,
+      userId: req.user.userId,
     };
 
     if (tab === 'Important') {
