@@ -2,9 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import { Eye, EyeOff } from 'lucide-react';
 
 import { useLogin } from '../hooks/useAuth';
 import { themedToast } from '../utils/ToastFeedback';
+import { useState } from 'react';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
@@ -15,6 +17,7 @@ export type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function Login() {
   const { mutate: login, isPending } = useLogin();
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const {
     register,
@@ -73,15 +76,25 @@ export default function Login() {
             )}
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col ">
             <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              autoComplete="current-password"
-              {...register('password')}
-              className="border rounded-md p-2"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="password"
+                autoComplete="current-password"
+                {...register('password')}
+                className="border rounded-md p-2 w-full"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {errors.password && (
               <span className="text-red-500 text-sm">
                 {errors.password.message}
